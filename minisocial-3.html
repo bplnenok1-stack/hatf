@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Social</title>
+
+<style>
+body{
+font-family:tahoma;
+background:#f2f2f2;
+text-align:center;
+padding:20px;
+transition:0.3s;
+}
+
+.dark{
+background:#111;
+color:white;
+}
+
+.box{
+max-width:500px;
+margin:auto;
+}
+
+.card{
+background:white;
+padding:10px;
+margin-top:10px;
+border-radius:10px;
+text-align:right;
+}
+
+.dark .card{
+background:#222;
+}
+
+input, textarea{
+width:100%;
+padding:8px;
+margin-top:5px;
+box-sizing:border-box;
+}
+
+button{
+padding:8px;
+margin-top:5px;
+cursor:pointer;
+}
+
+.like{
+background:none;
+border:none;
+font-size:20px;
+}
+
+.liked{color:red;}
+
+img{
+max-width:100%;
+margin-top:10px;
+border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>Mini Social 😎</h2>
+
+<button onclick="toggleDark()">🌙 دارک مود</button>
+
+<input id="user" placeholder="یوزرنیم">
+<textarea id="text" placeholder="پست"></textarea>
+
+<input type="file" id="img">
+
+<button onclick="addPost()">ارسال</button>
+
+<div id="posts"></div>
+
+</div>
+
+<script>
+
+let posts = JSON.parse(localStorage.getItem("posts") || "[]");
+
+function addPost(){
+
+let user = document.getElementById("user").value;
+let text = document.getElementById("text").value;
+let file = document.getElementById("img").files[0];
+
+if(!user || !text) return;
+
+let post = {
+user:user,
+text:text,
+like:false,
+img:""
+};
+
+if(file){
+let reader = new FileReader();
+reader.onload = function(e){
+post.img = e.target.result;
+posts.unshift(post);
+save();
+};
+reader.readAsDataURL(file);
+}else{
+posts.unshift(post);
+save();
+}
+
+document.getElementById("text").value="";
+document.getElementById("img").value="";
+}
+
+function like(i){
+posts[i].like = !posts[i].like;
+save();
+}
+
+function save(){
+localStorage.setItem("posts", JSON.stringify(posts));
+show();
+}
+
+function show(){
+
+let html="";
+
+posts.forEach((p,i)=>{
+html+=`
+<div class="card">
+<b>${p.user}</b>
+<p>${p.text}</p>
+${p.img ? `<img src="${p.img}">` : ""}
+
+<button class="like ${p.like?'liked':''}" onclick="like(${i})">❤️</button>
+
+</div>
+`;
+});
+
+document.getElementById("posts").innerHTML=html;
+}
+
+function toggleDark(){
+document.body.classList.toggle("dark");
+}
+
+show();
+
+</script>
+
+</body>
+</html>
